@@ -97,7 +97,7 @@ export default function ProjectModal({
               </DialogClose>
             </div>
 
-            <ScrollArea className="lg:flex-1 lg:min-h-0" viewportClassName="px-6 sm:px-7 py-6">
+            <ScrollArea desktopOnly className="lg:flex-1 lg:min-h-0" viewportClassName="px-6 sm:px-7 py-6">
               <div className="space-y-6">
                 <div className="space-y-2.5">
                   <DialogTitle className="text-2xl sm:text-[1.65rem]">
@@ -242,7 +242,7 @@ export default function ProjectModal({
               </DialogClose>
             </div>
 
-            <ScrollArea className="lg:flex-1 lg:min-h-0" viewportClassName="p-5 sm:p-7 lg:p-8">
+            <ScrollArea desktopOnly className="lg:flex-1 lg:min-h-0" viewportClassName="p-5 sm:p-7 lg:p-8">
               <div
                 className={
                   project.layout === "mobile"

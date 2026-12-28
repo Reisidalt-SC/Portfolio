@@ -113,7 +113,7 @@ export default function ProjectCarousel({
       <div className="grid grid-cols-1 lg:grid-cols-12 lg:h-[clamp(420px,calc(100dvh-304px),610px)]">
         {/* Coluna esquerda: informações completas com rolagem interna suave e rodapé sempre visível */}
         <div className="lg:col-span-5 lg:border-r border-b lg:border-b-0 border-border flex flex-col lg:min-h-0">
-          <ScrollArea className="lg:flex-1 lg:min-h-0" viewportClassName="p-6 sm:p-7">
+          <ScrollArea desktopOnly className="lg:flex-1 lg:min-h-0" viewportClassName="p-6 sm:p-7">
             <div className="space-y-4">
               <div className="space-y-1.5">
                 <div className="font-code text-[11px] text-[var(--brand-accent)] tracking-wide">
