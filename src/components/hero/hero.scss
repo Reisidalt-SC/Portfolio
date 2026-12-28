@@ -1,0 +1,70 @@
+// Estilos exclusivos da seção Hero (fundo quadriculado com movimento diagonal suave e contínuo)
+
+.subliminal-chess-hero {
+  position: relative;
+  background-color: var(--background);
+
+  // Brilho central suave sobre o fundo
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(circle 380px at 50% 46%, var(--accent-glow) 0%, transparent 72%);
+  }
+}
+
+// Máscara radial fixa que mantém o quadriculado suave nas bordas do Hero
+.hero-chess-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  mask-image: radial-gradient(
+    ellipse 68% 62% at 50% 48%,
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.34) 60%,
+    rgba(0, 0, 0, 0) 100%
+  );
+  -webkit-mask-image: radial-gradient(
+    ellipse 68% 62% at 50% 48%,
+    rgba(0, 0, 0, 0.94) 0%,
+    rgba(0, 0, 0, 0.34) 60%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+// Camada quadriculada com deslocamento diagonal infinito (período exato de 112px = loop sem emenda)
+.hero-chess-grid {
+  position: absolute;
+  inset: -112px;
+  will-change: transform;
+  background-image:
+    linear-gradient(45deg, var(--grid-tile) 25%, transparent 25%),
+    linear-gradient(-45deg, var(--grid-tile) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--grid-tile) 75%),
+    linear-gradient(-45deg, transparent 75%, var(--grid-tile) 75%),
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 112px 112px, 112px 112px, 112px 112px, 112px 112px, 56px 56px, 56px 56px;
+  background-position: 0 0, 0 56px, 56px -56px, -56px 0, 0 0, 0 0;
+  animation: heroChessDiagonal 11s linear infinite;
+}
+
+@keyframes heroChessDiagonal {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(112px, 112px, 0);
+  }
+}
+
+.corner-bracket {
+  position: absolute;
+  width: 24px;
+  height: 24px;
+  pointer-events: none;
+  border-color: var(--border-strong);
+  opacity: 0.3;
+}

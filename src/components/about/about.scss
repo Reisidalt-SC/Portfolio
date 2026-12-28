@@ -1,0 +1,13 @@
+
+
+.about-contact-divider {
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--border-strong) 28%,
+    var(--border-strong) 72%,
+    transparent 100%
+  );
+}
