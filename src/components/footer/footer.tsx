@@ -1,10 +1,12 @@
-// Bloco de Contato integrado à seção Sobre com formulário shadcn
+// Bloco de Contato integrado à seção Sobre com envio real de e-mail via FormSubmit
 
 import { useState, type FormEvent } from "react"
+import { Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { I18N, type Lang } from "@/data/i18n"
+import { sendContactEmail } from "@/lib/send-contact-email"
 
 interface FooterProps {
   lang: Lang
@@ -20,19 +22,44 @@ export default function Footer({
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [message, setMessage] = useState("")
+  const [honeypot, setHoneypot] = useState("")
+  const [isSending, setIsSending] = useState(false)
+  const [errorMsg, setErrorMsg] = useState<string | null>(null)
   const t = I18N[lang]
 
-  // Envia a mensagem do formulário e limpa os campos
-  function handleSubmit(event: FormEvent) {
+  // Envia a mensagem real para o e-mail configurado via FormSubmit (AJAX)
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    setName("")
-    setEmail("")
-    setMessage("")
-    onNotify(
-      lang === "pt"
-        ? "Mensagem enviada! Obrigado pelo contato."
-        : "Message sent! Thanks for reaching out."
-    )
+    if (isSending) return
+
+    setIsSending(true)
+    setErrorMsg(null)
+
+    try {
+      await sendContactEmail({
+        name,
+        email,
+        message,
+        honeypot,
+        source: "Portfólio",
+      })
+      setName("")
+      setEmail("")
+      setMessage("")
+      onNotify(
+        lang === "pt"
+          ? "Mensagem enviada! Obrigado pelo contato."
+          : "Message sent! Thanks for reaching out."
+      )
+    } catch {
+      setErrorMsg(
+        lang === "pt"
+          ? "Não foi possível enviar agora. Você pode mandar direto para reisidaltsantanacouto@gmail.com."
+          : "Could not send right now. You can email reisidaltsantanacouto@gmail.com directly."
+      )
+    } finally {
+      setIsSending(false)
+    }
   }
 
   return (
@@ -74,9 +101,23 @@ export default function Footer({
         </div>
 
         <form onSubmit={handleSubmit} className="lg:col-span-7 space-y-5">
+          {/* Campo invisível anti-spam (honeypot) */}
+          <input
+            type="text"
+            name="_honey"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            tabIndex={-1}
+            autoComplete="off"
+            aria-hidden="true"
+            className="hidden"
+          />
+
           <Input
             type="text"
             required
+            maxLength={120}
+            disabled={isSending}
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder={lang === "pt" ? "NOME" : "NAME"}
@@ -84,6 +125,8 @@ export default function Footer({
           <Input
             type="email"
             required
+            maxLength={160}
+            disabled={isSending}
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="E-MAIL"
@@ -91,18 +134,38 @@ export default function Footer({
           <Textarea
             rows={3}
             required
+            maxLength={2000}
+            disabled={isSending}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder={lang === "pt" ? "MENSAGEM" : "MESSAGE"}
           />
+
+          {errorMsg && (
+            <p
+              role="alert"
+              className="font-code text-xs text-[var(--destructive)] leading-relaxed"
+            >
+              {errorMsg}
+            </p>
+          )}
+
           <div className="flex justify-end pt-3">
             <Button
               type="submit"
               variant="default"
               size="lg"
-              className="h-11 px-8 rounded-md font-code text-xs font-bold uppercase tracking-[0.12em] cursor-pointer"
+              disabled={isSending}
+              className="h-11 px-8 rounded-md font-code text-xs font-bold uppercase tracking-[0.12em] cursor-pointer gap-2"
             >
-              {t.contact_send}
+              {isSending && <Loader2 className="size-3.5 animate-spin" />}
+              <span>
+                {isSending
+                  ? lang === "pt"
+                    ? "Enviando..."
+                    : "Sending..."
+                  : t.contact_send}
+              </span>
             </Button>
           </div>
         </form>

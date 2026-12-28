@@ -54,10 +54,19 @@ export default function App() {
     setLang((prev) => (prev === "pt" ? "en" : "pt"))
   }
 
-  // Copia o e-mail e mostra aviso rápido na tela
-  function handleCopyEmail() {
-    navigator.clipboard?.writeText("reisidaltsantanacouto@gmail.com").catch(() => {})
-    setToastMsg(lang === "pt" ? "E-mail copiado!" : "Email copied!")
+  // Copia o e-mail com tratamento real de erro caso o clipboard esteja bloqueado
+  async function handleCopyEmail() {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error("Clipboard unavailable")
+      await navigator.clipboard.writeText("reisidaltsantanacouto@gmail.com")
+      setToastMsg(lang === "pt" ? "E-mail copiado!" : "Email copied!")
+    } catch {
+      setToastMsg(
+        lang === "pt"
+          ? "Copie manualmente: reisidaltsantanacouto@gmail.com"
+          : "Copy manually: reisidaltsantanacouto@gmail.com"
+      )
+    }
   }
 
   // Ao clicar em "Ver arquitetura completa em Detalhes" no tabuleiro, abre o Carrossel direto nesse projeto
